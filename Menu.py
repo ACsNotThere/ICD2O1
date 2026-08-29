@@ -78,6 +78,7 @@ def print_order():
 
         if not tip_asked:
             tip_ask()
+        return None
     else:
         print("You don't have anything ordered."
               "\nPlease retry your order."
@@ -187,10 +188,12 @@ def tip_ask():
         print("Your receipt will now be reprinted.\n")
         tip_asked = True
         print_order()
+        return None
     elif tip_input.lower() == "n" or tip_input.lower() == "no":
         print("Your receipt will now be reprinted.\n")
         tip_asked = True
         print_order()
+        return None
     else:
         print("You must answer 'Y' or 'N'.\nPlease try again.")
         return tip_ask()
@@ -209,9 +212,10 @@ def change_order_ask():
         if orders:
             print("Your receipt will now be reprinted.\n")
         print_order()
+        return None
     elif change.lower() == "n" or change.lower() == "no":
         print()  # Blank line print
-        return
+        return None
     else:
         print("You must answer 'Y' or 'N'.\nPlease try again.")
         return change_order_ask()
@@ -245,6 +249,7 @@ def order_modify():
         elif changed.lower() != "done":
             print("That item does not exist. Please try again.")
             return order_modify()
+    return None
 
 
 def add_or_remove(item):
@@ -258,6 +263,7 @@ def add_or_remove(item):
     elif orders[item] < 0:
         print("You must input a quantity greater than or equal to 0. Please try again.")
         return add_or_remove(item)
+    return None
 
 
 def get_payment():
@@ -269,8 +275,10 @@ def get_payment():
 
     if payment.lower() == "cash":
         get_payment_method(True)
+        return None
     elif payment.lower() == "card":
         get_payment_method(False)
+        return None
     else:
         print("Sorry, either that payment does not exist, or we do not accept it. "
               "Please try again.")
@@ -301,12 +309,14 @@ def get_payment_amount(is_cash):
         if pay >= total_cost:
             print(f"Your change will be "
                   f"${(pay - total_cost):.2f}.")
+            return None
         else:
             print("Your payment amount is insufficient."
                   "\nPlease try again.")
             return get_payment_amount(is_cash)
     elif not is_cash and pay.isdecimal() and len(str(pay)) == 4:
         print("Accepted!")
+        return None
     elif is_cash:
         print("Your payment amount does not work."
               "\nPlease try again. (Remember to put the $ sign in the amount)")
@@ -321,7 +331,7 @@ def get_card_company():
     if (card.lower() == "visa" or card.lower() == "mastercard" or
             card.lower() == "american express" or card.lower() == "amex"):
         print("Please provide your 4-digit card PIN: ")
-        return
+        return None
     else:
         print("This card company either does not exist or is not an accepted card company. "
               "Please try again.")

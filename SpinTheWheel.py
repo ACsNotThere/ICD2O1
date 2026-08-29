@@ -10,13 +10,13 @@ import random
 import time
 
 # Spinner thread class (threads are mini executable programs in the bigger program)
-# Allows for simultaneous running of a spinner whilst tracking (outside the class)
+# Allows for simultaneous running of a text alternator whilst tracking (outside the class)
 # how long it needs before it stops running
 class Spinner(threading.Thread):
     # Initialize the spinner
     def __init__(self):
-        super().__init__(target=self.spin)  # Allows for reusability of the class spin function
-                                            # Target parameter passes in what we want to run in the thread
+        super().__init__(target=self.spin)  # Constructor for thread class
+                                            # Parameter points the start() parent function to spin()
         # self.stop_event = threading.Event()
         self.stop_event = False  # Better to use than threading.Event() since this program only uses one thread
         self.spinner = itertools.cycle(["+1 Pt Multi.", "-1 Pt Multi.",
@@ -26,7 +26,7 @@ class Spinner(threading.Thread):
                                         "Skip Question", "Nothing"])
 
     # Stops the spinner by setting the internal flag to true via set()
-    # The internal flag is what controls and communicates with threads
+    # The internal flag is what controls and communicates with threads, false to run and true to stop
     # This uses booleans however, so the above is only for if threading.Event() was used
     def stop(self):
         # self.stop_event.set()
@@ -39,7 +39,7 @@ class Spinner(threading.Thread):
             current_item = next(self.spinner)  # Accesses next item from the iterable list
             print(current_item, end='')
             time.sleep(0.25)
-            print('\b' * len(current_item), end='')  # '\b' is backspace
+            print('\b' * len(current_item), end='')  # '\b' corresponds to backspace
 
 
 questions = [
@@ -77,13 +77,13 @@ questions_answered = 0
 def main():
     global skip_question
 
-    sleep_print("Welcome to Spin the Wheel!\n", 1.5)
+    sleep_print("Welcome to Spin the Wheel!\n", 2)
     sleep_print("This is a multi-choice trivia game that "
-                "tests your knowledge of computer programming in Python!\n", 1.5)
-    sleep_print("To answer, input either 'A', 'B', 'C' or 'D'.\n", 1.5)
+                "tests your knowledge of computer programming in Python!\n", 3)
+    sleep_print("To answer, input either 'A', 'B', 'C' or 'D'.\n", 2)
     sleep_print("Each correct question earns you 100 points, "
-                "and you can spin a wheel after if so.\n", 1.5)
-    sleep_print("Score the most points at the end of 10 turns!\n", 1.5)
+                "and you can spin a wheel after if so.\n", 2.5)
+    sleep_print("Score the most points at the end of 10 turns!\n", 2)
 
     game_start()
     for i in range(len(questions)):
@@ -97,7 +97,7 @@ def main():
             print("\nOnto the next question!"
                   f"\n(You currently have {points} points "
                   f"and a {point_multiplier * dol_point_multiplier}x multiplier.)")
-        time.sleep(2)
+        time.sleep(3)
 
     print(f"\nCongrats! You have finished the game with {points} points "
           f"and a(n) {questions_correct}/{questions_answered} score!"
@@ -110,8 +110,8 @@ def game_start():
     response = input("Are you ready? (Y): ")
 
     if response.lower() == "y" or response.lower() == "yes":
-        sleep_print("Ok, Let us begin the game!", 1)
-        return
+        sleep_print("Ok, Let us begin the game!", 2)
+        return None
     else:
         print("Say 'Y' or 'Yes' if you wish to begin!")
         return game_start()
@@ -127,7 +127,7 @@ def question():
     while selected_question in excluded_indices or selected_question == -1:
         selected_question = random.randint(0, len(questions) - 1)
 
-    sleep_print(f"{questions[selected_question]}", 1)
+    sleep_print(f"{questions[selected_question]}", 1.5)
 
     match selected_question:
         case 0:
@@ -221,7 +221,7 @@ def get_answer():
 
     if answer == correct_answer:
         questions_correct += 1
-        sleep_print(f"Correct! (+{100 * point_multiplier * dol_point_multiplier} points)", 1)
+        sleep_print(f"Correct! (+{100 * point_multiplier * dol_point_multiplier} points)", 2)
         cur_points += 100 * point_multiplier * dol_point_multiplier
         if double_or_lose:
             sleep_print(f"You have a double-or-lose power-up! "
@@ -235,6 +235,7 @@ def get_answer():
             cur_points += 500
         points += cur_points
         spin_the_wheel()
+        return None
     elif answer in lettered_answers:
         sleep_print("Incorrect!", 1)
         if double_or_lose:
@@ -250,6 +251,7 @@ def get_answer():
             sleep_print(f"You lost your streak power-up! ", 1)
             streak_enabled = False
         sleep_print(f"The correct answer was {correct_answer.upper()}!", 1)
+        return None
     else:
         print("Please answer either 'A', 'B', 'C' or 'D'.")
         return get_answer()
@@ -263,7 +265,7 @@ def get_answer():
 def spin_the_wheel():
     global wheel_guide_asked
 
-    sleep_print("\nYou are eligible to spin the wheel!", 1)
+    sleep_print("\nYou are eligible to spin the wheel!", 1.5)
 
     if not wheel_guide_asked:
         print("Would you like to know more about the wheel? (Y/N)")
@@ -293,11 +295,11 @@ def spin_the_wheel():
 def wheel_guide():
     sleep_print("\nThe wheel is equally divided into 10 different sections.\n", 3)
     sleep_print("Each section may feature point modifiers "
-                "such as point and point multiplier gain/loss (affected by multipliers).\n", 3)
+                "such as point & point multiplier gain/loss.\n", 5)
     sleep_print("As well, the wheel offers power-ups that offer different benefits.\n"
                 "\nFor instance, one might receive a power-up that permanently "
-                "boosts their point gain until they give an incorrect answer.\n", 3)
-    sleep_print("A wheel will display after spinning for an outcome. "
+                "boosts their point gain until they give an incorrect answer.\n", 6.7)
+    sleep_print("A wheel will display, after spinning for an outcome. "
                 "There are a total of 10 different outcomes.\n", 3)
     sleep_print("With the wheel's function aside, let's spin it!", 1.5)
     return
@@ -354,8 +356,8 @@ def wheel_outcome_manager(wheel_outcome):
             if not streak_enabled:
                 streak_enabled = True
                 sleep_print("Congrats! You now have a streak bonus power-up!"
-                      "\nEvery consecutive correct question nets you bonus points!", 2)
-                sleep_print("If an answer is incorrect, you lose the power-up.", 1)
+                      "\nEvery consecutive correct question nets you bonus points!", 2.5)
+                sleep_print("If an answer is incorrect, you lose the power-up.", 2)
             else:
                 sleep_print("You got a streak bonus, but you already have that...", 1)
                 sleep_print(f"Awarded {50 * point_multiplier * dol_point_multiplier} points instead.", 1)
@@ -363,12 +365,12 @@ def wheel_outcome_manager(wheel_outcome):
         case 7:
             if not double_or_lose:
                 double_or_lose = True
-                sleep_print("Congrats! You now have a double-or-lose power-up!", 1)
+                sleep_print("Congrats! You now have a double-or-lose power-up!", 2)
                 sleep_print("The next correct question will double your current point multiplier!"
-                            "\nOtherwise, you lose points based on how much you would've gotten on that question.", 2)
+                            "\nOtherwise, you lose points based on how much you would've gotten on that question.", 3.5)
                 sleep_print("(Note that this"
                             " multiplier is independent from the original multiplier, "
-                            "but it compounds onto it.)", 1.5)
+                            "but it compounds onto it.)", 2.5)
             else:
                 sleep_print(f"You got the double-or-lose power-up, but you already have that, "
                             f"so you'll be given {50 * point_multiplier * dol_point_multiplier} points instead.", 1.5)
